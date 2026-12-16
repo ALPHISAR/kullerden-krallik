@@ -42,6 +42,7 @@ canvas{image-rendering:pixelated}
 #tools{position:absolute;right:calc(8px + var(--sr));top:130px;display:flex;flex-direction:column;gap:6px}
 #tools button{width:44px;padding:0;background:#2c1b18d9;display:grid;place-items:center;font-size:20px}
 #tools svg{width:20px;height:20px}
+#albumGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:52vh;overflow:auto;margin:8px 0}#albumGrid img{width:100%;aspect-ratio:4/3;object-fit:cover;border:2px solid var(--woodE,#5a3a2c);image-rendering:pixelated;background:#23130f;cursor:pointer}
 #tgl{order:-1;font-size:16px;line-height:1;letter-spacing:1px}body.tc #tools button:not(#tgl){display:none}
 #sndBtn.off{opacity:.65}
 @keyframes bob{50%{translate:0 -3px}}
@@ -247,10 +248,11 @@ body.sheet #tools{display:none}
   <button data-tab="quest"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" fill-rule="evenodd" d="M1 0h6v8H1zM2 2v1h4V2zM2 4v1h4V4z"/></svg>Görev<span class="dot" id="dq" hidden></span></button>
   <button data-tab="realm"><svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M0 2h1v1h2V1h2v2h2V2h1v6H0z"/></svg>Saray</button>
  </nav>
- <div id="photoBar" hidden><button class="gold" id="shoot">Çek</button><button id="photoX">Kapat</button></div>
+ <div id="photoBar" hidden><button class="gold" id="shoot">Çek</button><button id="albumBtn">Albüm</button><button id="photoX">Kapat</button></div>
 </div>
 <div class="modal" id="fish" hidden><div class="paper"><h2 id="fishT"></h2><canvas id="fishCv" width="160" height="100" aria-label="Balık tutma"></canvas><canvas id="fishTmp" width="14" height="14" hidden></canvas><p id="fishMsg" aria-live="polite"></p><div class="row"><button class="go" id="fishBtn">Olta at</button><button id="fishX">Kapat</button></div></div></div>
-<div class="modal" id="shot" hidden><div class="paper"><h2>Krallığından bir kare</h2><img id="shotImg" alt="Çekilen fotoğraf"><p id="shotMsg"></p><div class="row"><button class="go" id="shotSave">Kaydet</button><button id="shotX">Kapat</button></div></div></div>
+<div class="modal" id="album" hidden><div class="paper"><h2>Albüm</h2><p class="sub" id="albumMsg"></p><div id="albumGrid"></div><div class="row"><button id="albumX">Kapat</button></div></div></div>
+<div class="modal" id="shot" hidden><div class="paper"><h2>Krallığından bir kare</h2><img id="shotImg" alt="Çekilen fotoğraf"><p id="shotMsg"></p><div class="row"><button class="go" id="shotSave">Kaydet</button><button id="shotDel" hidden>Sil</button><button id="shotX">Kapat</button></div></div></div>
 <div class="modal" id="bak" hidden><div class="paper"><h2 id="bT"></h2><p id="bB"></p><textarea id="bTxt" rows="6" spellcheck="false" autocomplete="off"></textarea><div class="row"><button id="bCopy">Kopyala</button><button id="bFile">Dosyaya indir</button><button id="bPick">Dosya seç</button><button class="go" id="bLoad">Yükle</button><button id="bX">Kapat</button></div><input type="file" id="bFileIn" accept=".txt,.json,text/plain" hidden><p id="bMsg" style="font-size:13px"></p></div></div>
 <div class="modal" id="modal" hidden><div class="paper"><h2 id="mT"></h2><p id="mB"></p><div class="row"><button class="go" id="mOk">Tamam</button><button id="mNo">Vazgeç</button></div></div></div>
 <script>
@@ -379,7 +381,7 @@ const achBonus=s=>1+0.02*Object.keys(s.ach).length;
 const JR=[
  {n:'Çiçekler',hint:'Haritanda beliren parlayan çiçeklere dokun. Her mevsimin çiçeği ayrı.',it:[['Papatya','#fff8e8','#ffd13c'],['Menekşe','#9a6ad8','#ffe27a'],['Gelincik','#e2473c','#33202c'],['Ayçiçeği','#ffc830','#7a4a28'],['Güz çiğdemi','#e090d0','#ffd166'],['Kardelen','#e8f4ff','#8fd88a']]},
  {n:'Balıklar',hint:'Handan derede, İncilimanı’nda denizde olta at.',it:[['Sazan','#c89a5c','#7a5a34'],['Alabalık','#8fb8a0','#d9667a'],['Yayın','#6a6270','#3a3440'],['Gümüş balığı','#d8e4f0','#8aa0c0'],['Palyaço balığı','#ff8a3a','#fff'],['Orkinos','#4a78b8','#d8e8f8'],['Deniz atı','#f0b050','#a86a30'],['Altın balık','#ffd34a','#fff3b0']]},
- {n:'Hatıralar',hint:'Handaki misafirlerin hikâyelerini sonuna kadar dinle. Her biri tüm altını +%1,5 artırır.',it:[['Lale’nin teli','#e8c07a','#a8744a'],['Rıza’nın tohum kesesi','#b88a54','#6fa862'],['Mina’nın pirinç kuşu','#e0b048','#7a5a28'],['Tarık’ın pusulası','#d9a040','#d9514a'],['Hümeyra’nın ot demeti','#7aaa5c','#c9a0ff'],['Baran’ın nişanı','#c8d0e0','#d9514a']]},
+ {n:'Hatıralar',hint:'Handaki misafirlerin hikâyelerini sonuna kadar dinle. Her biri tüm altını +%1,5 artırır.',it:[['Lale’nin teli','#e8c07a','#a8744a'],['Rıza’nın tohum kesesi','#b88a54','#6fa862'],['Mina’nın pirinç kuşu','#e0b048','#7a5a28'],['Tarık’ın pusulası','#d9a040','#d9514a'],['Hümeyra’nın ot demeti','#7aaa5c','#c9a0ff'],['Baran’ın nişanı','#c8d0e0','#d9514a'],['Sevgi’nin defteri','#7a5a9a','#f0e4c8'],['Doruk’un oltası','#8a6a3a','#4a8aa8'],['Ece’nin mayası','#e8d8b8','#c08a50'],['Yusuf’un çanı','#d9b048','#7a8a4a'],['Zehra’nın kervan mührü','#b86a3a','#e8c07a'],['Orhan’ın cep saati','#c8c8d0','#4a5a70'],['Peri’nin yıldız çizelgesi','#3a3a7a','#e8e0ff'],['Cemal’in günlüğü','#6a4a3a','#6fb58a']]},
  {n:'Bulgular',hint:'Çöl kervanı, kutup ışıkları ve ejderha dostun getirir.',it:[['Eski sikke','#d9b048','#8a6a20'],['Kum saati','#e8d0a0','#8a5a38'],['Mavi çini','#4a8ac8','#f0f4ff'],['Yeşil ışık taşı','#6affc0','#2a8a70'],['Mor ışık taşı','#b890ff','#5a40a0'],['Ejder pulu','#6fb58a','#c8ffd0']]},
  {n:'Tarifler',hint:'Handa her yeni içecek karışımı deftere yazılır.',it:[]}];
 const BASES=[['Çay','sıcacık ve alışıldık bir şey','#b8623a'],['Kahve','uykumu dağıtacak koyu bir şey','#5a3424'],['Süt','yumuşacık, süt beyazı bir şey','#f2ead8'],['Şerbet','serin ve tatlı bir şey','#d9506a']];
@@ -1047,34 +1049,53 @@ function collect(c,i,quiet){const k=c+'_'+i,isNew=!S.jr[k];S.jr[k]=(S.jr[k]||0)+
 const V=[
  {n:'Lale',r:'gezgin ozan',age:0,wait:3,pal:['#7a3f5c','#f2c6a0','#4b9a8a'],ch:[
   {t:'Uzun yoldan geldim. Ateşinizin ışığını ta tepeden gördüm. Bir köşede oturabilir miyim?',c:[['Elbette, ateşin yanı senin.','Ne güzel. Kimse sormadan yer açmayalı çok oldu.'],['Yolda neler gördün, anlatır mısın?','Bir gölde ayı yakalamaya çalışan bir balıkçı gördüm. Hâlâ uğraşıyordur.']],d:[0,0]},
-  {t:'Geri döndüm. Aklımda yarım bir şarkı var, sonunu bir türlü bulamıyorum.',c:[['Belki buranın sesi tamamlar.','Çekiç sesi, kuzu sesi, kahkaha... Evet, ritim bu!'],['Acele etme, şarkı da demlenir.','Haklısın. Zorladıkça kaçıyordu.']],d:[3,1]},
   {t:'Şarkı bitti. İlk kez burada, sizin için çalacağım. Ama sesim biraz yorgun.',c:[['Meydanda herkes seni bekliyor.','O zaman titremeden söylerim.'],['Önce burada, usulca prova yap.','Sen dinlerken kolaymış. Teşekkür ederim.']],d:[2,0],end:'Bu teli sazımdan söktüm. Şarkının ilk notası sizde kalsın.'}]},
  {n:'Rıza Amca',r:'yaşlı çiftçi',age:0,wait:5,pal:['#c8c0c8','#e0ac84','#8a6a3c'],ch:[
   {t:'Bu topraklar yanmadan önce babam burada buğday ekerdi. Yeniden yeşerir mi dersin?',c:[['Birlikte yeşerteceğiz.','Genç ağzı... Ama sevdim bunu.'],['Babanı anlatır mısın?','Az konuşurdu. Toprakla çok konuşurdu.']],d:[0,2]},
-  {t:'Eski kileri kazdım, bir kese tohum buldum. Tutar mı bilmem, korkuyorum denemeye.',c:[['Birazını ek, birazını sakla.','Akıllıca. İkisinden de umut kalır.'],['Tutmasa da denemiş olursun.','Doğru ya. Kesede durunca zaten tutmuyor.']],d:[2,0]},
-  {t:'Tuttu! Küçücük bir filiz. Sabahtan beri başında oturuyorum.',c:[['Gözün aydın amca.','Sağ ol evladım. Gözüm de gönlüm de aydın.'],['Adını ne koyacaksın?','Babamın adını. Gülme.']],d:[2,2],end:'Kesede kalan tohumlar senin. Bir gün sen de birine umut verirsin.'}]},
+  {t:'Kilerde bulduğum tohumu ektim. Tuttu! Küçücük bir filiz. Sabahtan beri başında oturuyorum.',c:[['Gözün aydın amca.','Sağ ol evladım. Gözüm de gönlüm de aydın.'],['Adını ne koyacaksın?','Babamın adını. Gülme.']],d:[2,2],end:'Kesede kalan tohumlar senin. Bir gün sen de birine umut verirsin.'}]},
  {n:'Mina',r:'küçük mucit',age:1,wait:12,pal:['#c8702c','#f6d0b0','#5a78c0'],ch:[
   {t:'Uçan bir kuş yapıyorum ama sürekli burnunun üstüne düşüyor!',c:[['Kanatlarını biraz büyüt.','Büyük kanat... Annemin kevgiri yeter mi?'],['Düşüşünü çizdin mi hiç?','Düşüşü çizmek! Bunu hiç düşünmemiştim.']],d:[2,3]},
-  {t:'Ustalar "çocuk oyuncağı" dedi. Belki de bırakmalıyım.',c:[['Her büyük makine önce oyuncaktı.','Gerçekten mi? Yel değirmeni de mi?'],['Ustalar yanılabilir, sen dene.','Pekâlâ. Ama yanılırlarsa yüzlerine bakacağım.']],d:[2,0]},
-  {t:'UÇTU! Tam on yedi adım! Saydım!',c:[['On sekizinciyi de görürüz.','Yirmi! Otuz! Bulutlara kadar!'],['Defterine yaz, tarih bu.','Yazdım bile. Mürekkep bulaştı ama olsun.']],d:[3,0],end:'İlk uçan kuşum senin olsun. İkincisini daha iyi yapacağım zaten.'}]},
+  {t:'Kanatları büyüttüm ve UÇTU! Tam on yedi adım! Saydım!',c:[['On sekizinciyi de görürüz.','Yirmi! Otuz! Bulutlara kadar!'],['Defterine yaz, tarih bu.','Yazdım bile. Mürekkep bulaştı ama olsun.']],d:[3,0],end:'İlk uçan kuşum senin olsun. İkincisini daha iyi yapacağım zaten.'}]},
  {n:'Tarık',r:'yorgun denizci',age:2,wait:20,pal:['#2c2a44','#c89070','#b84a44'],ch:[
   {t:'Yirmi yıl denizdeydim. Karada uyuyamıyorum, yer sallanmıyor.',c:[['Nehir kıyısında bir oda var.','Su sesi... Belki o yeter.'],['Seni denize iten neydi?','Durursam düşünürüm diye korktum.']],d:[1,2]},
-  {t:'Bir mektubum var. On yıldır cebimde, kardeşime yazdım. Gönderemedim.',c:[['Elçimiz götürebilir.','Elçi mi... Peki. Kaçacak yerim kalmadı.'],['Önce bana okumak ister misin?','Sesim çatlarsa bakma.']],d:[0,1]},
-  {t:'Cevap geldi. "Kapı açık" yazmış. Sadece iki kelime. Yetti.',c:[['Yolun açık olsun.','İlk kez bir yere dönmek için yola çıkıyorum.'],['Dönüşte yine uğra.','Uğrarım. Burada da bir kapım var artık.']],d:[1,0],end:'Pusulam sende kalsın. Artık yönümü biliyorum.'}]},
+  {t:'Mektubu sonunda gönderdim. Cevap geldi: "Kapı açık". Sadece iki kelime. Yetti.',c:[['Yolun açık olsun.','İlk kez bir yere dönmek için yola çıkıyorum.'],['Dönüşte yine uğra.','Uğrarım. Burada da bir kapım var artık.']],d:[1,0],end:'Pusulam sende kalsın. Artık yönümü biliyorum.'}]},
  {n:'Hümeyra Nine',r:'şifacı',age:1,wait:30,pal:['#e8e4f0','#d8a888','#6a8a54'],ch:[
   {t:'Dizlerim hava dönecek diyor. Yanılmazlar. Biraz oturayım.',c:[['Minderi getireyim.','Terbiyeli insanın çayı da güzel olur.'],['Hangi otlar iyi gelir dize?','Meraklısın. Meraklıya anlatılır.']],d:[0,1]},
-  {t:'Bildiklerimi bırakacak kimsem yok. Otlar benimle unutulacak.',c:[['Akademide bir defter açalım.','Yazıya güvenmem ama unutmaya hiç güvenmem.'],['Mina meraklı bir çocuk.','O yerinde duramayan mı? Hmm. Durmayı öğretirim.']],d:[2,3]},
-  {t:'Çırağım papatyayla ısırganı ilk kez karıştırmadı. Bugün bayram.',c:[['İyi bir hoca olmuşsun.','Sus, yüzüm kızaracak.'],['Kutlayalım nine.','Bir bardak yeter, fazlası uyutur.']],d:[0,0],end:'Bu demeti kapının üstüne as. Uğur getirir, güzel de kokar.'}]},
+  {t:'Bir çırak buldum. Papatyayla ısırganı ilk kez karıştırmadı. Bugün bayram.',c:[['İyi bir hoca olmuşsun.','Sus, yüzüm kızaracak.'],['Kutlayalım nine.','Bir bardak yeter, fazlası uyutur.']],d:[0,0],end:'Bu demeti kapının üstüne as. Uğur getirir, güzel de kokar.'}]},
  {n:'Baran',r:'emekli asker',age:2,wait:45,pal:['#4a3830','#d09870','#6a6a80'],ch:[
   {t:'Kılıcımı sattım. Şimdi ellerimle ne yapacağımı bilmiyorum.',c:[['Demirci saban dövecek, yardım et.','Saban... Demir aynı demir, iş başka.'],['Biraz hiçbir şey yapma.','Emir almadan durmak zormuş.']],d:[1,3]},
-  {t:'Gece uyanıp nöbet tutuyorum. Kimse istemedi. Alışkanlık.',c:[['Fenerleri yakmak da nöbettir.','Işık tutmak... Bunu yapabilirim.'],['Ben de otururum yanında.','Konuşmak gerekmiyor, değil mi? İyi.']],d:[1,0]},
-  {t:'Dün gece sabaha kadar uyumuşum. Yirmi yıldır ilk.',c:[['Buna çok sevindim.','Ben de. Ne tuhaf şey, sevinmek.'],['Demek güvende hissediyorsun.','Galiba. Evet. Galiba öyle.']],d:[2,1],end:'Bu nişanı bir daha takmayacağım. Bir barış yadigârı olarak sende dursun.'}]}];
-const GAP=[8*60e3,45*60e3,3*3600e3];
-const TRAV=['Yorgun bir tüccar','Islanmış bir postacı','Meraklı bir haritacı','Uykulu bir çoban','Genç bir ressam','Şen bir tamirci','Sessiz bir keşiş','Gezgin bir aşçı'];
-const freshInn=()=>({t0:0,cur:-1,step:0,pick:0,res:'',vis:V.map(()=>({ch:0,next:0})),trav:null,travNext:0,served:0});
+  {t:'Dün gece sabaha kadar uyumuşum. Yirmi yıldır ilk.',c:[['Buna çok sevindim.','Ben de. Ne tuhaf şey, sevinmek.'],['Demek güvende hissediyorsun.','Galiba. Evet. Galiba öyle.']],d:[2,1],end:'Bu nişanı bir daha takmayacağım. Bir barış yadigârı olarak sende dursun.'}]},
+ {n:'Sevgi',r:'gezici kitapçı',age:1,wait:18,pal:['#5a3a50','#e0b090','#7a5a9a'],ch:[
+  {t:'Arabamda yüz kitap var ama kasabalar okumayı unutmuş gibi. Bir köşeye serebilir miyim?',c:[['Han duvarında raf olur.','Raf mı! Kitaplar duvarda uyur mu bilmem ama ben uyurum.'],['Hangi kitap en çok satar?','Tarifler. Kimse kendini okumak istemiyor.']],d:[1,2]},
+  {t:'Bugün bir çocuk aynı kitabı üç kez geri koyup üç kez aldı. Sonunda cebindeki her şeyi boşalttı.',c:[['Ona hediye etseydin.','Hediye edilen kitap okunmaz. Bedeli olan okunur.'],['O çocuk büyüyünce müşterin olur.','Belki kitapçı olur. Allah korusun.']],d:[0,0],end:'Bu defteri sana bırakıyorum, sayfaları boş. Kendi hikâyeni yaz.'}]},
+ {n:'Doruk',r:'balıkçı çırağı',age:0,wait:14,pal:['#3a2a20','#e8b088','#4a8aa8'],ch:[
+  {t:'Usta bana "sabret" diyor ama balıklar beni hiç dinlemiyor.',c:[['Balık da acele sevmez.','Ben acele etmedim ki. Balık benim aceleme acele etti.'],['Yemi değiştirmeyi dene.','Solucan yerine ekmek mi? Denerim.']],d:[0,1]},
+  {t:'Dün bir sazan tuttum! Kuyruğu koluma kadar vardı.',c:[['Tartıya vurdunuz mu?','Usta tartmadı. "Büyüklüğüne bakılmaz" dedi. Ama gözleri parladı.'],['Yine suya saldın mı?','Saldım. Seneye daha büyük gelir.']],d:[3,1],end:'Bu oltam senin olsun, ilk balığı uğurlu.'}]},
+ {n:'Ece',r:'köy fırıncısı',age:1,wait:25,pal:['#c07a50','#f0c4a0','#e8e0d0'],ch:[
+  {t:'Hamurum kabarmıyor. Üç gündür bu kasabada ekmek kokusu yok.',c:[['Kokusu eksik olan, bir gün gelir.','Garip ama güzel söyledin.'],['Mayayı ılık süte koy.','Süt hiç aklıma gelmedi!']],d:[2,0]},
+  {t:'Kabardı! Koku komşuları uyandırdı, sabah erkenden kapıma dizildiler.',c:[['Bize de bir somun ayır.','Sana sıcağından, kenarı çıtır olanından.'],['Fırının adı ne olacak?','"Kabaran" olsun. Zor kabardı çünkü.']],d:[2,2],end:'Mayadan bir kaşık al. Kimseye verme, büyütüp paylaş.'}]},
+ {n:'Yusuf',r:'kayıp çoban çocuk',age:0,wait:40,pal:['#2a2a2a','#d8a07a','#7a8a4a'],ch:[
+  {t:'Koyunlarımı kaybettim ama onlar beni kaybetmemiş olmalı. Biri çan sesi duyuyor mu?',c:[['Meydandan çan çalalım.','Ya duyarlarsa gelirler! Ya da yemeğe kalırlar.'],['Önce biraz otur, ısın.','Isınınca daha iyi düşünürüm. Hep öyle.']],d:[2,0]},
+  {t:'Koyunlar sabaha kadar kapının önünde beklemiş. Biri yanında yeni bir tane daha getirmiş!',c:[['Yeni koyuna ad koy.','Kayıp. Ne olsun?'],['Artık hiç kaybetme.','Kaybolmak güzel de, bulunmak daha güzel.']],d:[2,0],end:'Çanımı sana bırakıyorum, çalınca ben duyarım.'}]},
+ {n:'Zehra',r:'kervan rehberi',age:2,wait:60,pal:['#2a1a30','#c88a68','#b86a3a'],ch:[
+  {t:'Çölde yıldızlara bakarak yürürdüm. Burada yollar öyle kalabalık ki yönümü şaşırdım.',c:[['Haritacıyla konuş.','Çizsin, ben yanlışını bulurum.'],['Bir gece yıldızlara bakalım.','Yıldızlar senin için yeni, benim için eski dost.']],d:[1,2]},
+  {t:'Kervanlara yeni bir yol gösterdim, iki gün kısalıyor. Tüccarlar şaşırdı, ben şaşırmadım.',c:[['Yol senin adınla anılsın.','Zehra Yolu. Kulağa hoş geliyor.'],['Tüccarlar teşekkür etti mi?','Etmediler. Ama yol vergisi yüzde on azaldı.']],d:[1,2],end:'Kervan mührümü al. Hangi kapıda gösterirsen aç kalmazsın.'}]},
+ {n:'Orhan',r:'saat tamircisi',age:2,wait:90,pal:['#d8d8e0','#d8b090','#4a5a70'],ch:[
+  {t:'Meydandaki saatin dişlisi paslanmış. Burada zaman neden hep geç kalır?',c:[['Belki yetişmesi gereken yok.','Bir saat tamircisinin duyduğu en tehlikeli söz bu.'],['Dişliyi yağlayalım.','Yağ... Evet. Sabırdan başka bir şeye ihtiyaç yokmuş.']],d:[1,1]},
+  {t:'Saat çalışıyor. Ama köylüler çok erken uyanır oldu, biraz kızıyorum.',c:[['Biraz geri alalım.','Zamanı mı? Ben mi? Cüret.'],['Erken kalkan güneşi yakalar.','Güzel. Bunu saatin altına yazarım.']],d:[2,2],end:'Cep saatimi al. Her zaman doğru çalışmaz ama seni hep bekler.'}]},
+ {n:'Peri',r:'yıldız gözlemcisi',age:3,wait:120,pal:['#4a2a6a','#f0c8b8','#3a3a7a'],ch:[
+  {t:'Gökyüzünde bir yıldız yerinden oynadı. Ya yanılıyorum ya da evren yer değiştiriyor.',c:[['Rasathaneden birlikte bakalım.','Gözlüğüm tek kişilik ama sıraya girerim.'],['Belki bir kuyruklu yıldızdır.','Kuyruğu yok ama adı güzel.']],d:[3,1]},
+  {t:'Yıldız yerine döndü! Meğer ben yanlış yerden bakıyormuşum.',c:[['Yine de bir ad koyalım.','"Peri’nin Hatası". Resmî olacak.'],['Bazen yer değiştiren biziz.','Bunu defterime yazmalıyım.']],d:[3,1],end:'Yıldız çizelgemi al. Bir gece açıp bak, hepsi yerinde.'}]},
+ {n:'Cemal',r:'eski kaşif',age:4,wait:180,pal:['#8a8a90','#c89870','#6a4a3a'],ch:[
+  {t:'Ejderha ininde bir yıl geçirdim, ayrılırken ağlamaklı oldum. Kimse bana inanmıyor.',c:[['Ben inanıyorum.','Ne tuhaf, biri inandı diye korkum azaldı.'],['Bir yıl ne yediniz?','O bana balık getirdi, ben ona şiir okudum.']],d:[0,2]},
+  {t:'Ejderha beni aramış. Kapıya sığmayınca hanın duvarına oturdu, kimse yerinden kıpırdamadı.',c:[['Ona şerbet ikram edelim.','Çaydan hoşlanmaz, haklısın.'],['Çok mu büyük?','Çanınızdan büyük, kalbinizden küçük.']],d:[3,3],end:'Günlüğümü al. Son sayfaya adını yazdırdı, ejderha öyle istedi.'}]}];
+const GAP=[25*60e3];
+const TRAV=['Yorgun bir tüccar','Islanmış bir postacı','Meraklı bir haritacı','Uykulu bir çoban','Genç bir ressam','Şen bir tamirci','Sessiz bir keşiş','Gezgin bir aşçı','Telaşlı bir kurye','Neşeli bir bağcı','Sırılsıklam bir avcı','Esnek bir cambaz','Yaşlı bir nalbant','Şüpheci bir tüccar'];
+const freshInn=()=>({t0:0,cur:-1,step:0,pick:0,res:'',vis:V.map(()=>({ch:0,next:0})),trav:null,travNext:0,served:0,last:0});
 const freshCity=()=>({hive:0,car:0,aur:0,dragon:0,sea:0,river:0});
-function innStep(){const now=Date.now(),I=S.inn;if(!I.t0){I.t0=now;I.travNext=now+100e3}
- if(I.cur<0){let b=-1;V.forEach((v,i)=>{const s=I.vis[i];if(s.ch>=v.ch.length||v.age>S.age||now<Math.max(s.next,I.t0+v.wait*60e3))return;if(b<0||s.next<I.vis[b].next)b=i});if(b>=0){I.cur=b;I.step=0;I.res='';toast(V[b].n+' handa seni bekliyor.');beep(587,.2,'triangle',.05)}}
+function innStep(){const now=Date.now(),I=S.inn;if(!I.t0){I.t0=now;I.travNext=now+7*60e3}
+ V.forEach((v,i)=>{if(I.vis[i].ch>=v.ch.length&&!S.jr['2_'+i])collect(2,i,true)});
+ if(I.cur<0&&now>=I.last+12*60e3){let b=-1;V.forEach((v,i)=>{const s=I.vis[i];if(s.ch>=v.ch.length||v.age>S.age||now<Math.max(s.next,I.t0+v.wait*60e3))return;if(b<0||s.next<I.vis[b].next)b=i});if(b>=0){I.cur=b;I.step=0;I.res='';toast(V[b].n+' handa seni bekliyor.');beep(587,.2,'triangle',.05)}}
  if(!I.trav&&now>=I.travNext)I.trav={n:rnd(TRAV.length),b:rnd(4),a:rnd(4),res:''}}
 const innWaiting=()=>S.inn.cur>=0||!!(S.inn.trav&&!S.inn.trav.res);
 function nextGuest(){const now=Date.now(),I=S.inn;let m=Infinity;V.forEach((v,i)=>{const s=I.vis[i];if(s.ch<v.ch.length&&v.age<=S.age)m=Math.min(m,Math.max(s.next,I.t0+v.wait*60e3))});if(!I.trav)m=Math.min(m,I.travNext);return m===Infinity?'':dur(Math.max(1,(m-now)/1000))}
@@ -1089,8 +1110,8 @@ function serve(who){if(brew.b<0||brew.a<0)return;const I=S.inn,b=brew.b,a=brew.a
  brew={b:-1,a:-1};beep(ok?880:600,.25,'triangle',.06);chron('Handa '+drink+' ikram edildi.');checkAch();save();ui()}
 function noteStory(){const I=S.inn,i=I.cur,s=I.vis[i],v=V[i];chron(v.n+' ile sohbet ('+(s.ch+1)+'/'+v.ch.length+').');s.ch++;
  if(s.ch>=v.ch.length){collect(2,i,true);toast(v.n+' sana bir hatıra bıraktı: '+JR[2].it[i][0]+' (tüm altın +%1,5)');fanfare()}else s.next=Date.now()+GAP[s.ch-1];
- I.cur=-1;I.step=0;I.res='';save();ui()}
-function byeTrav(){S.inn.trav=null;S.inn.travNext=Date.now()+(150+rnd(150))*1000;save();ui()}
+ I.cur=-1;I.last=Date.now();I.step=0;I.res='';save();ui()}
+function byeTrav(){S.inn.trav=null;S.inn.travNext=Date.now()+(480+rnd(480))*1000;save();ui()}
 function face(c,i){const g=c.getContext('2d'),v=V[i]||{pal:[['#8a5a3c','#4a4a6a','#a86a44','#3c5a4a'][i%4],'#e8b890',['#6a8ac0','#c06a6a','#6aa87a','#a88ac0'][i%4]]},[hair,skin,coat]=v.pal;
  g.clearRect(0,0,16,16);R(g,0,0,16,16,'#3c2c54');R(g,4,2,8,2,hair);R(g,3,3,10,4,hair);R(g,4,5,8,6,skin);R(g,6,11,4,1,shade(skin,-.15));R(g,3,12,10,4,coat);R(g,2,13,12,3,coat);R(g,7,12,2,4,shade(coat,.3));
  R(g,6,7,1,2,'#2c1b30');R(g,9,7,1,2,'#2c1b30');R(g,7,10,2,1,'#c0604c');R(g,5,9,1,1,'#f09a8a');R(g,10,9,1,1,'#f09a8a');
@@ -1152,10 +1173,21 @@ function cityAct(){const r=view;if(r<0)return;const now=Date.now(),C=S.city,st=c
 function openRoute(r){const c=routeCost(r);if(!cityOf(S,r)||S.route[r]||S.gold<c)return;S.gold-=c;S.route[r]=1;banner={s:REGIONS[r].city+' yolu açıldı!',l:4};chron(REGIONS[r].city+' ile ticaret yolu kuruldu.');fanfare();save();ui()}
 function caravan(x,y,dir,col,b){X.fillStyle='rgba(30,16,45,.3)';X.fillRect(x-12,y,24,3);disc(X,x-6*dir,y-1,3,3,'#4b3040');disc(X,x+5*dir,y-1,3,3,'#4b3040');R(X,x-10,y-10-b,19,7,'#a9744f');R(X,x-8,y-15-b,14,6,col);R(X,x-8,y-15-b,14,2,shade(col,.3));R(X,x+11*dir-3,y-7,7,5,'#9a7458');R(X,x+14*dir-2,y-11,4,5,'#9a7458');R(X,x+11*dir-2,y-2,1,3,'#5a3a2c');R(X,x+11*dir+2,y-2,1,3,'#5a3a2c')}
 /* haritada: yürüyen kervanlar ve handa bekleyen misafir */
-function lifeDraw(add,dt,glows){const on=[0,1,2,3,4].filter(r=>S.route[r]&&(view<0||view===r));
+/* ---------- köy hayatı: kuşlar, kedi, tavuklar, çiftçi, kelebekler ---------- */
+function villageLife(add,dt){const se=season(),L=daylight(),day=L.n<.3,dry=!(rain>0&&se!==3);
+ if(day&&dry&&se!==3)for(let k=0;k<2;k++){const p=((T/(60+k*17)+k*.5)%1),bx=OX-520+p*1500,by=110+k*70+Math.sin(p*9+k)*14,n=3+k;
+  add(by,()=>{for(let i=0;i<n;i++){const x=bx+i*13,y=by+Math.abs(i-(n>>1))*6,u=Math.sin(T*9+i*1.3)>0?2:0;R(X,x-3,y-u,3,1,'#3a2a44');R(X,x,y-u,3,1,'#3a2a44');R(X,x,y,1,1,'#3a2a44')}})}
+ {const[x,y]=wpos(MID+.85,MID+.85),z=Math.sin(T*.8)>.2;add(y+6,()=>{const sl=day||L.n<.6;disc(X,x,y-3,5,3,'#d08a4a');R(X,x+3,y-7,4,4,'#d08a4a');R(X,x+3,y-8,1,2,'#d08a4a');R(X,x+6,y-8,1,2,'#d08a4a');R(X,x+4,y-5,1,1,'#2c1b18');R(X,x-1,y-5,2,1,'#a8622c');R(X,x-7+Math.round(Math.sin(T*1.5)*1),y-3,4,1,'#d08a4a');
+   if(sl&&z&&Math.random()<dt*.9)P(x+8,y-10,3,-7,1.6,'#e8ecff',0,2)})}
+ if(day&&dry&&se<2)for(let k=0;k<6;k++){const x=OX+(hash(k,5)-.5)*520+Math.sin(T*.5+k)*40,y=OY+(hash(k,6)-.5)*260+Math.cos(T*.7+k*2)*20,w=Math.sin(T*12+k*3)>0?3:1,c=['#ffd166','#ff9fba','#bda0ff','#fff3c4'][k%4];add(y+40,()=>{R(X,x-w,y,w,2,c);R(X,x+1,y,w,2,c);R(X,x,y,1,2,'#3a2a44')})}
+ let fi=0;for(const p of S.plots){if(p[2]!==0||fi>=4)continue;fi++;const[i,j]=p,[fx,fy]=wpos(i+.62,j+.1),[px,py]=wpos(i+.12,j+.7);
+  if(S.b[0]>0&&day&&dry)add(py+6,()=>{const sw=Math.sin(T*3+fi);person(px,py,'#8a6a3c',0,1,false);R(X,px+5+(sw>0?1:0),py-15+Math.round(sw*2),1,12,'#6e4636');R(X,px+3,py-15+Math.round(sw*2),5,1,'#9a9aa8')});
+  if(S.b[0]>0&&se===2){const[hx,hy]=wpos(i-.6,j-.5);add(hy+3,()=>{R(X,hx-5,hy-6,10,7,'#d8b048');R(X,hx-5,hy-6,10,1,'#f0cc68');R(X,hx-3,hy-3,6,1,'#a88a38');R(X,hx+1,hy-9,3,3,'#d8b048')})}
+  if(S.b[0]>0&&dry&&se<3)for(let k=0;k<3;k++){const[cx,cy]=wpos(i+.55+Math.sin(T*.3+k*2+fi)*.1,j+(k-1)*.22+Math.cos(T*.25+k)*.08),pk=Math.sin(T*3+k*2)>.55;add(cy+2,()=>{R(X,cx,cy-3+(pk?1:0),4,3,'#f4eee4');R(X,cx+(pk?4:3),cy-(pk?2:4),2,2,'#f4eee4');R(X,cx+(pk?6:5),cy-(pk?1:3),1,1,'#f0a030');R(X,cx+4,cy-(pk?3:5),1,1,'#d9514a');R(X,cx+1,cy,1,2,'#f0a030')})}}}
+function lifeDraw(add,dt,glows){if(view<0)villageLife(add,dt);const on=[0,1,2,3,4].filter(r=>S.route[r]&&(view<0||view===r));
  on.slice(0,3).forEach((r,k)=>{const rad=view<0?RADIUS[S.land]:CRAD,p=(T/(38+k*7)+k*.37+r*.13)%1,back=k%2,u=MID+.9+(back?1-p:p)*(rad+1.4),v=MID+(back?.13:-.13),[x,y]=view<0&&u-v>7.4&&S.land<6?[-999,0]:wpos(u,v);if(x>0)add(y+1,()=>caravan(x,y,back?-1:1,REGIONS[r].col,Math.floor(T*7+k)%2))});
  skyDraw(add,glows);
- if(view<0&&innWaiting()&&!place){const[x,y]=wpos(MID,MID+1.75);guest.x=x;guest.y=y;const i=S.inn.cur>=0?S.inn.cur:6+S.inn.trav.n,v=V[i];add(y+60,()=>{person(x,y,v?v.pal[2]:'#8a6ac0',0,1,false);const b=Math.round(Math.sin(T*4)*2);R(X,x-8,y-36+b,17,14,'#23130f');R(X,x-7,y-35+b,15,12,'#fff0d0');R(X,x-2,y-22+b,5,2,'#fff0d0');R(X,x-4,y-31+b,7,5,'#a8582c');R(X,x+3,y-30+b,2,3,'#a8582c');R(X,x-3,y-34+b,1,2,'#8a7264');R(X,x+1,y-34+b,1,2,'#8a7264');glows.push([x,y-28,16])})}}
+ if(view<0&&innWaiting()&&!place){const[x,y]=wpos(MID,MID+1.75);guest.x=x;guest.y=y;const i=S.inn.cur>=0?S.inn.cur:V.length+S.inn.trav.n,v=V[i];add(y+60,()=>{person(x,y,v?v.pal[2]:'#8a6ac0',0,1,false);const b=Math.round(Math.sin(T*4)*2);R(X,x-8,y-36+b,17,14,'#23130f');R(X,x-7,y-35+b,15,12,'#fff0d0');R(X,x-2,y-22+b,5,2,'#fff0d0');R(X,x-4,y-31+b,7,5,'#a8582c');R(X,x+3,y-30+b,2,3,'#a8582c');R(X,x-3,y-34+b,1,2,'#8a7264');R(X,x+1,y-34+b,1,2,'#8a7264');glows.push([x,y-28,16])})}}
 const guest={x:-999,y:-999};
 const KEY='kullerden-krallik-v1';
 const fresh=()=>({req:null,eser:[0,0,0,0,0],lantern:0,legacy:{},kahya:false,heir:-1,v:3,auto:true,col:REGIONS.map(()=>({b:[0,0,0],plots:[]})),goods:[0,0,0,0,0],perk:[0,0,0,0,0],b:B.map(()=>0),age:0,tool:0,cap:0,crowns:0,wonder:false,gold:0,wood:0,stone:0,sci:0,run:0,life:0,clicks:0,land:0,tech:{},res:null,won:{},exp:null,rest:0,plots:[],stat:{levels:0,merch:0,wins:0,events:0,cat:0,envoy:0,gifts:0,cups:0},inn:freshInn(),jr:{},city:freshCity(),route:[0,0,0,0,0],opt:{mus:false,amb:false,fx:false},tut:0,news:0,daily:null,q:0,ach:{},buff:null,log:[],t:Date.now(),epoch:0});
@@ -1189,7 +1221,7 @@ function sanitizeLife(s,o){
  if(o.jr&&typeof o.jr==='object')JR.forEach((x,c)=>x.it.forEach((_,i)=>{const v=num(o.jr[c+'_'+i]);if(v)s.jr[c+'_'+i]=v}));
  if(Array.isArray(o.route))s.route=s.route.map((_,r)=>o.route[r]&&s.won[r*3+2]?1:0);
  if(o.city)for(const k in s.city)s.city[k]=num(o.city[k]);
- const a=o.inn;if(!a)return;const I=s.inn;for(const k of['t0','travNext','served'])I[k]=num(a[k]);
+ const a=o.inn;if(!a)return;const I=s.inn;for(const k of['t0','travNext','served','last'])I[k]=num(a[k]);
  if(Array.isArray(a.vis))I.vis=I.vis.map((d,i)=>{const x=a.vis[i];return x?{ch:Math.min(V[i].ch.length,num(x.ch)|0),next:num(x.next)}:d});
  if(Number.isInteger(a.cur)&&V[a.cur]&&I.vis[a.cur].ch<V[a.cur].ch.length){I.cur=a.cur;I.step=Math.min(2,num(a.step)|0);I.pick=a.pick===1?1:0;I.res=String(a.res||'').slice(0,600)}
  const t=a.trav;if(t&&TRAV[t.n]&&BASES[t.b]&&ADDS[t.a])I.trav={n:t.n|0,b:t.b|0,a:t.a|0,res:String(t.res||'').slice(0,600)}}
@@ -1376,7 +1408,8 @@ async function push(){if(!ref||!remoteReady||writing||!dirty)return;writing=true
 const capH=()=>lg(S,'ambar')?24:CAPS[S.cap];
 function accrue(sec,se){earn(income(S,se)*sec);S.wood+=woodRate(S,se)*sec;S.stone+=stoneRate(S,se)*sec;S.sci+=sciRate(S,se)*sec;for(let r=0;r<5;r++)S.goods[r]+=goodRate(S,r)*sec}
 function away(sec){if(sec<=0)return;const used=Math.min(sec,capH()*3600),g0=S.gold,w=S.wood,st=S.stone,k=S.sci;accrue(used,-1);if(S.tech[3])earn(income(S)*used*.25);earn(income(S)*used*side(S,12,.005,.5));
- if(sec>90&&$('modal').hidden&&S.gold-g0>=1)ask('Tekrar hoş geldin',dur(sec)+' uzaktaydın. Biriken: '+fmt(S.gold-g0)+' altın'+(S.wood-w>=1?', '+fmt(S.wood-w)+' kereste':'')+(S.stone-st>=1?', '+fmt(S.stone-st)+' taş':'')+(S.sci-k>=1?', '+fmt(S.sci-k)+' bilgi':'')+'.'+(sec>used?' Ambar '+capH()+' saatte doldu.':''),null,false)}
+ if(sec>90&&$('modal').hidden&&S.gold-g0>=1)ask('Tekrar hoş geldin',dur(sec)+' uzaktaydın. Biriken: '+fmt(S.gold-g0)+' altın'+(S.wood-w>=1?', '+fmt(S.wood-w)+' kereste':'')+(S.stone-st>=1?', '+fmt(S.stone-st)+' taş':'')+(S.sci-k>=1?', '+fmt(S.sci-k)+' bilgi':'')+'.'+(sec>used?' Ambar '+capH()+' saatte doldu.':'')+awayExtra(sec),null,false)}
+function awayExtra(sec){let m='';try{const a=seasonAt(Date.now()-sec*1000),b=season();if(a!==b)m+=' Mevsim '+SEASONS[a].n+' mevsiminden '+SEASONS[b].n+' mevsimine döndü.';innStep();if(innWaiting())m+=' Handa seni bekleyen biri var.'}catch(e){}return m}
 let last=Date.now(),lastSe=-1;
 function step(){const now=Date.now(),sec=(now-last)/1000;last=now;if(sec>60)away(sec);else if(sec>0)accrue(sec,season());resolve()}
 function adopt(){view=-1;place=null;selP=null;hanKey='';tsel=-1;surprise=null;builds={};walkers=[];syncPlots(false);ensureEser();sel=firstOpen()}
@@ -1506,13 +1539,13 @@ function innPage(box){const I=S.inn;
   else{b.append(guestHead(I.cur,who,I.res),btn('Deftere not et','say',noteStory))}
   box.append(b)}
  if(I.trav){const t=I.trav,b=el('div','box');
-  if(t.res){b.append(guestHead(6+t.n,TRAV[t.n],t.res),btn('Yolcu et','say',byeTrav))}
-  else{b.append(guestHead(6+t.n,TRAV[t.n],wantText(t.b,t.a)));if(I.cur<0||I.step!==1)brewBox(b,'t');else b.append(el('p','sub','Önce konuştuğun misafirin içeceğini hazırla.'))}
+  if(t.res){b.append(guestHead(V.length+t.n,TRAV[t.n],t.res),btn('Yolcu et','say',byeTrav))}
+  else{b.append(guestHead(V.length+t.n,TRAV[t.n],wantText(t.b,t.a)));if(I.cur<0||I.step!==1)brewBox(b,'t');else b.append(el('p','sub','Önce konuştuğun misafirin içeceğini hazırla.'))}
   box.append(b)}
  if(I.cur<0&&!I.trav){const b=el('div','box');b.append(el('p','','Han sakin. Ocakta su kaynıyor, kedi uyukluyor.'));nextEl=el('p','sub');b.append(nextEl);box.append(b)}
  if(S.age>=1)box.append(btn('Derede balık tut','say',()=>openFish(false)));else box.append(el('p','sub','Köy olunca derede balık tutabileceksin.'));
  const known=V.map((_,i)=>i).filter(i=>S.inn.vis[i].ch>0);
- if(known.length){box.append(el('h2','','Dostlar'));const f=el('div','friends');for(const i of known){const d=el('div'),c=document.createElement('canvas');c.width=c.height=16;face(c,i);const ch=S.inn.vis[i].ch;d.append(c,el('span','',V[i].n+' · '+(ch>=3?'dost':'hikâye '+ch+'/3')));f.append(d)}box.append(f)}}
+ if(known.length){box.append(el('h2','','Dostlar'));const f=el('div','friends');for(const i of known){const d=el('div'),c=document.createElement('canvas');c.width=c.height=16;face(c,i);const ch=S.inn.vis[i].ch;d.append(c,el('span','',V[i].n+' · '+(ch>=V[i].ch.length?'dost':'hikâye '+ch+'/'+V[i].ch.length)));f.append(d)}box.append(f)}}
 function jrPage(box){const tot=JR.reduce((a,x)=>a+x.it.length,0),got=JR.reduce((a,_,c)=>a+jrCount(S,c),0);box.append(el('p','sub','Toplanan '+got+' / '+tot+' · tamamlanan her bölüm tüm altını +%3 artırır.'));
  JR.forEach((x,c)=>{box.append(el('h2','',x.n+' '+jrCount(S,c)+'/'+x.it.length),el('div','sub',x.hint));const g=el('div','jgrid');x.it.forEach((it,i)=>{const has=jrHas(S,c,i),d=el('div','jc'+(has?'':' no')),cn=document.createElement('canvas');cn.width=cn.height=14;jrIcon(cn,c,i,has);d.append(cn,el('span','',has?it[0]:'???'));g.append(d)});box.append(g)})}
 function hanUI(){const I=S.inn,key=[hanTab,I.cur,I.step,I.res,JSON.stringify(I.trav),brew.b,brew.a,S.age>=1,Object.keys(S.jr).length,I.vis.map(v=>v.ch).join()].join('|');
@@ -1560,10 +1593,19 @@ function takeShot(){const k=Math.max(2,Math.round(1500/Math.max(cv.width,cv.heig
  g.fillStyle='#23130f';g.fillRect(0,0,o.width,o.height);g.fillStyle='#5a3a2c';g.fillRect(k,k,o.width-2*k,o.height-2*k);g.fillStyle='#96664a';g.fillRect(3*k,3*k,o.width-6*k,o.height-6*k);g.drawImage(cv,pad,pad,cv.width*k,cv.height*k);
  g.fillStyle='#f3dfb8';g.fillRect(pad,pad+cv.height*k,cv.width*k,cap);g.fillStyle='#3a2318';g.textAlign='center';g.font='700 '+Math.round(10*u)+"px 'Pixelify Sans',monospace";g.fillText('Küllerden Krallığa',o.width/2,pad+cv.height*k+11*u);
  g.font='600 '+Math.round(7*u)+"px 'Pixelify Sans',monospace";g.fillText((view<0?AGES[S.age].n:REGIONS[view].city)+' · '+SEASONS[season()].n+' · '+new Date().toLocaleDateString('tr-TR'),o.width/2,pad+cv.height*k+20*u);
- shotBlob=null;o.toBlob(b=>shotBlob=b,'image/png');$('shotImg').src=o.toDataURL('image/png');$('shotSave').hidden=!DL;set($('shotMsg'),DL?'':'Saklamak için görselin üzerine basılı tut ya da sağ tıkla.');$('shot').hidden=false;beep(1200,.06)}
+ shotBlob=null;shotIdx=-1;o.toBlob(b=>shotBlob=b,'image/png');$('shotImg').src=o.toDataURL('image/png');$('shotSave').hidden=false;$('shotDel').hidden=true;set($('shotMsg'),albumAdd(o)?'Albüme eklendi.':'');$('shot').hidden=false;beep(1200,.06)}
 $('shoot').onclick=()=>{floats=[];banner=null;requestAnimationFrame(()=>requestAnimationFrame(takeShot))};
-$('shotX').onclick=()=>{$('shot').hidden=true;photoMode(false)};
-$('shotSave').onclick=async()=>{if(!DL||!shotBlob)return;try{await DL.save({filename:'krallik.png',data:shotBlob});set($('shotMsg'),'Kaydedildi.')}catch(e){const c=e&&e.code;set($('shotMsg'),c==='declined'?'Kaydetmekten vazgeçildi.':'Bu görünümde kaydedilemedi. Görselin üzerine basılı tutmayı dene.')}};
+let shotIdx=-1;const ALB='kk-album';
+const albumGet=()=>{try{const a=JSON.parse(localStorage.getItem(ALB)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x.d==='string'&&x.d.startsWith('data:image/')):[]}catch(e){return[]}};
+function albumAdd(o){try{const w=720,c=document.createElement('canvas');c.width=w;c.height=Math.round(o.height*w/o.width);const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(o,0,0,c.width,c.height);const a=albumGet();a.unshift({t:Date.now(),d:c.toDataURL('image/jpeg',.82)});while(a.length>18)a.pop();localStorage.setItem(ALB,JSON.stringify(a));return true}catch(e){return false}}
+function albumShow(){const a=albumGet(),gr=$('albumGrid');gr.textContent='';set($('albumMsg'),a.length?a.length+' fotoğraf · bir kareye dokun.':'Henüz fotoğraf yok. Fotoğraf modunda "Çek" ile ilk kareni yakala.');a.forEach((x,i)=>{const im=new Image();im.src=x.d;im.alt='Albüm karesi';im.onclick=()=>{shotBlob=null;shotIdx=i;fetch(x.d).then(r=>r.blob()).then(b=>shotBlob=b).catch(()=>{});$('shotImg').src=x.d;$('shotSave').hidden=false;$('shotDel').hidden=false;set($('shotMsg'),'');$('album').hidden=true;$('shot').hidden=false};gr.append(im)});$('album').hidden=false}
+$('albumBtn').onclick=albumShow;$('albumX').onclick=()=>{$('album').hidden=true};
+$('shotDel').onclick=()=>{if(shotIdx<0)return;const a=albumGet();a.splice(shotIdx,1);try{localStorage.setItem(ALB,JSON.stringify(a))}catch(e){}$('shot').hidden=true;albumShow()};
+$('shotSave').onclick=async()=>{if(!shotBlob){set($('shotMsg'),'Görsel hazırlanıyor, bir an sonra dene.');return}const ext=shotBlob.type==='image/jpeg'?'jpg':'png',name='krallik.'+ext;
+ if(DL){try{await DL.save({filename:name,data:shotBlob});set($('shotMsg'),'Kaydedildi.')}catch(e){const c=e&&e.code;set($('shotMsg'),c==='declined'?'Kaydetmekten vazgeçildi.':'Bu görünümde kaydedilemedi. Görselin üzerine basılı tutmayı dene.')}return}
+ try{const f=new File([shotBlob],name,{type:shotBlob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Küllerden Krallığa'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{const url=URL.createObjectURL(shotBlob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);set($('shotMsg'),'Kaydedildi.')}catch(e){set($('shotMsg'),'Görselin üzerine basılı tutarak kaydedebilirsin.')}};
+$('shotX').onclick=()=>{$('shot').hidden=true;if(shotIdx>=0)albumShow();else photoMode(false)};
 $('fishBtn').onclick=fishTap;$('fishX').onclick=()=>{fishing=null;$('fish').hidden=true;ui()};
 
 /* ---------- ana güncelleme ---------- */
