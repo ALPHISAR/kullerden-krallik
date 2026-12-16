@@ -791,8 +791,9 @@ function render(dt,se){if(view>=0)return renderColony(dt);const[ox,oy]=origin();
  for(let i=0;i<34;i++){const y=(hash(i,77)*WH+T*(9+i%5))%WH;if(y<140)continue;if(y<RIV0+30)continue;const x=rvC(y)+(hash(i,78)-.5)*rvH(y)*1.6;if(vis(x,y)&&Math.sin(T*3+i)>0)R(X,x,y,6,1,'#bfe8f0')}
  const list=[],add=(y,f)=>list.push({y,f});
  for(const t of forest){const own=dist(t.i,t.j)<=RADIUS[S.land];if(!vis(t.x,t.y,40))continue;const mtn=t.y<200&&Math.abs(t.x-OX)<80&&dist(t.i,t.j)>9.6,P=Math.max(0,Math.min(1,(t.d-.36)*2.8))*(dist(t.i,t.j)<RADIUS[S.land]+1.6?.4:.95),show=t.sm?t.h<(1-P)*.5*(dist(t.i,t.j)<RADIUS[S.land]+1.2?.3:1):t.h<P;
-  if(!own&&!mtn&&!(isRoad(t.i,t.j))&&show)add(t.y,()=>drawSpr(treeV(t.ty,t.v,se),t.x,t.y));
-  else if(own&&!place&&!isRoad(t.i,t.j)&&!reserved(t.i,t.j)&&t.h<.03&&!S.plots.some(p=>p[0]===t.i&&p[1]===t.j)&&dist(t.i,t.j)>1.9)add(t.y,()=>drawSpr(treeV(t.sm?5:1,t.v,se),t.x,t.y))}
+  const fi=((t.x-OX)/TW+(t.y-OY)/TH+18)/2,fj=((t.y-OY)/TH+18-(t.x-OX)/TW)/2,inside=dist(fi,fj)<=RADIUS[S.land]+.5;
+  if(!own&&!inside&&!mtn&&!(isRoad(t.i,t.j))&&show)add(t.y,()=>drawSpr(treeV(t.ty,t.v,se),t.x,t.y));
+  else if(own&&!place&&!t.sm&&!isRoad(t.i,t.j)&&!reserved(t.i,t.j)&&t.h<.03&&!S.plots.some(p=>p[0]===t.i&&p[1]===t.j)&&dist(t.i,t.j)>1.9)add(t.y,()=>drawSpr(treeV(t.sm?5:1,t.v,se),t.x,t.y))}
  const bldg=(key,x,y,K,extra)=>drawBld(key,x,y,K,glows,dt,extra);
  {const[x,y]=wpos(MID,MID);add(y+8,()=>{bldg('castle',x,y+4,castle(S.age,se),()=>{
    if(S.age===0){const fx=x-26,fy=y+20,f=Math.sin(T*13);R(X,fx-5,fy,12,3,'#5a3b32');poly(X,[[fx-5,fy],[fx+f,fy-13-f*2],[fx+6,fy]],'#ff8a3c');poly(X,[[fx-2,fy],[fx+1,fy-7],[fx+3,fy]],'#ffe27a');glows.push([fx,fy-4,38]);if(Math.random()<dt*7)P(fx,fy-12,(Math.random()-.5)*8,-18,1.1,'#ffb347')}
