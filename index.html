@@ -756,6 +756,19 @@ function ridges(se){const k='rg'+se;if(cache[k])return cache[k];const c=mk(WW,15
   for(let x=0;x<=WW;x+=10){const h=22+n*14+vn(x/120+n*9,n)*30+vn(x/37,n+4)*14+Math.abs(Math.sin(x*.013+n*2))*18;if(h>(n?52:46))R(g,x-4,128-h,9,2+(h-46)/8,'#eef0fa')}});
  const f=se===3?'#aeb4d0':se===2?'#8f6f66':'#547a72',f2=se===3?'#bcc2dc':se===2?'#a08076':'#628a80';for(let i=0;i<60;i++){const x=i*24;disc(g,x,128,24,9+hash(i,3)*10,i%2?f:f2)}
  return cache[k]=c}
+/* yapılar arası patikalar: her yapıdan en yakın yola, boş hücreler üzerinden */
+const PATHC={};
+function pathLayer(plots,rad,road,winter){const sig=[view,rad,road,winter,plots.length,plots.reduce((a,p)=>a+(p[0]*31+p[1]*7+1)*(p[0]+3),0)].join('|'),k=PATHC[view];if(k&&k.sig===sig)return k.c;
+ const c=mk(WW,WH),g=c.getContext('2d'),occ=new Set(plots.map(p=>p[0]+','+p[1])),col=winter?shade(road,.3):shade(road,.04),s=.13;
+ const busy=(i,j)=>occ.has(i+','+j)||reserved(i,j)||dist(i,j)<1.7||isRiver(i,j)||dist(i,j)>rad+.3||i<0||j<0||i>=GN||j>=GN;
+ const seg=(i,j,ax,a,b)=>{const[x,y]=cellXY(i,j),X0=OX+x,Y0=OY+y,q=(u,v)=>[X0+(u-v)*TW,Y0+(u+v)*TH];poly(g,ax==='v'?[q(-s,a),q(s,a),q(s,b),q(-s,b)]:[q(a,-s),q(b,-s),q(b,s),q(a,s)],col);
+  for(let n=0;n<10;n++){const m=a+(b-a)*hash(n,i*9+j),o=(hash(n,j*5+i)-.5)*s*1.6,[px,py]=ax==='v'?q(o,m):q(m,o);R(g,px,py,2,1,shade(col,n%2?.14:-.12))}};
+ for(const p of plots){const i=p[0],j=p[1];if(isRoad(i,j)||dist(i,j)>rad)continue;
+  const opts=[{ax:'v',n:Math.abs(j-MID),sg:Math.sign(MID-j)},{ax:'u',n:Math.abs(i-MID),sg:Math.sign(MID-i)}].filter(o=>o.n>0).sort((a,b)=>a.n-b.n);let done=false;
+  for(const o of opts){const cells=[];let ok=true;for(let t=1;t<=o.n;t++){const ci=o.ax==='u'?i+o.sg*t:i,cj=o.ax==='v'?j+o.sg*t:j;if(t===o.n){break}if(busy(ci,cj)){ok=false;break}cells.push([ci,cj])}
+   if(!ok)continue;seg(i,j,o.ax,o.sg>0?0:-.52,o.sg>0?.52:0);for(const[ci,cj]of cells)seg(ci,cj,o.ax,-.52,.52);if(o.n>1||true)seg(o.ax==='u'?i+o.sg*(o.n-1):i,o.ax==='v'?j+o.sg*(o.n-1):j,o.ax,o.sg>0?0:-.52,o.sg>0?.52:0);done=true;break}
+  if(!done&&opts.length){const o=opts[0],ci=o.ax==='u'?i+o.sg:i,cj=o.ax==='v'?j+o.sg:j;seg(i,j,o.ax,o.sg>0?0:-.52,o.sg>0?.52:0);if(!busy(ci,cj))seg(ci,cj,o.ax,-.52,.52)}}
+ PATHC[view]={sig,c};return c}
 function drawSpr(img,x,y){X.drawImage(img,Math.round(x-img.width/2),Math.round(y-(img.height-20)))}
 
 function drawBld(key,x,y,spr,glows,dt,extra){const q=builds[key];const[ax,ay]=[Math.round(x-spr.c.width/2),Math.round(y-spr.oy)];
@@ -767,7 +780,7 @@ function drawBld(key,x,y,spr,glows,dt,extra){const q=builds[key];const[ax,ay]=[M
    if(p>=1){delete builds[key];burst(x,y-20,'#fff3b0',34,55);beep(660,.16,'triangle',.05)}return}
   X.drawImage(spr.c,ax,ay);for(const[lx,ly]of spr.lights)glows.push([ax+lx,ay+ly,13]);for(const[sx,sy]of spr.smoke)smokes.push([ax+sx,ay+sy]);extra&&extra()}
 function render(dt,se){if(view>=0)return renderColony(dt);const[ox,oy]=origin();const L=daylight();const glows=[];smokes=[];
- clearOut();X.drawImage(ground(se,S.land,!!S.tech[2]),-ox,-oy);X.setTransform(1,0,0,1,-ox,-oy);
+ clearOut();X.drawImage(ground(se,S.land,!!S.tech[2]),-ox,-oy);X.drawImage(pathLayer(S.plots,RADIUS[S.land],S.tech[2]?'#ad9aa4':'#bb9570',se===3),-ox,-oy);X.setTransform(1,0,0,1,-ox,-oy);
  const vis=(x,y,m=80)=>x>ox-m&&x<ox+cam.w+m&&y>oy-m&&y<oy+cam.h+140;
  /* manzara: gökyüzü ve sıradağlar */
  {const sky=X.createLinearGradient(0,0,0,125);sky.addColorStop(0,se===3?'#8f9cc8':'#6f8fc4');sky.addColorStop(1,'#f3c7b0');X.fillStyle=sky;X.fillRect(0,0,WW,112);
@@ -779,7 +792,7 @@ function render(dt,se){if(view>=0)return renderColony(dt);const[ox,oy]=origin();
  const list=[],add=(y,f)=>list.push({y,f});
  for(const t of forest){const own=dist(t.i,t.j)<=RADIUS[S.land];if(!vis(t.x,t.y,40))continue;const mtn=t.y<200&&Math.abs(t.x-OX)<80&&dist(t.i,t.j)>9.6,P=Math.max(0,Math.min(1,(t.d-.36)*2.8))*(dist(t.i,t.j)<RADIUS[S.land]+1.6?.4:.95),show=t.sm?t.h<(1-P)*.5*(dist(t.i,t.j)<RADIUS[S.land]+1.2?.3:1):t.h<P;
   if(!own&&!mtn&&!(isRoad(t.i,t.j))&&show)add(t.y,()=>drawSpr(treeV(t.ty,t.v,se),t.x,t.y));
-  else if(own&&!place&&!isRoad(t.i,t.j)&&!reserved(t.i,t.j)&&t.h<.07&&!S.plots.some(p=>p[0]===t.i&&p[1]===t.j)&&dist(t.i,t.j)>1.9)add(t.y,()=>drawSpr(treeV(t.sm?5:1,t.v,se),t.x,t.y))}
+  else if(own&&!place&&!isRoad(t.i,t.j)&&!reserved(t.i,t.j)&&t.h<.03&&!S.plots.some(p=>p[0]===t.i&&p[1]===t.j)&&dist(t.i,t.j)>1.9)add(t.y,()=>drawSpr(treeV(t.sm?5:1,t.v,se),t.x,t.y))}
  const bldg=(key,x,y,K,extra)=>drawBld(key,x,y,K,glows,dt,extra);
  {const[x,y]=wpos(MID,MID);add(y+8,()=>{bldg('castle',x,y+4,castle(S.age,se),()=>{
    if(S.age===0){const fx=x-26,fy=y+20,f=Math.sin(T*13);R(X,fx-5,fy,12,3,'#5a3b32');poly(X,[[fx-5,fy],[fx+f,fy-13-f*2],[fx+6,fy]],'#ff8a3c');poly(X,[[fx-2,fy],[fx+1,fy-7],[fx+3,fy]],'#ffe27a');glows.push([fx,fy-4,38]);if(Math.random()<dt*7)P(fx,fy-12,(Math.random()-.5)*8,-18,1.1,'#ffb347')}
@@ -928,7 +941,7 @@ const SCN=[];for(let r=0;r<5;r++){const a=[];for(let i=-9;i<28;i++)for(let j=-9;
  const dens=[.8,.16,.45,.7,.34][r];for(let k=0;k<(r===0?2:1);k++)if(hash(i*7+k+r,j*5)<dens){const u=(hash(i*5+k,j*3+r)-.5)*.7,v=(hash(j*11+r,i*9+k)-.5)*.7;a.push({x:x+(u-v)*TW,y:y+(u+v)*TH,v:Math.floor(hash(i+k,j+r*3)*3)})}}SCN.push(a)}
 
 function renderColony(dt){const r=view,c=S.col[r],p=CPAL[r];const[ox,oy]=origin(),glows=[];smokes=[];
- clearOut();X.drawImage(colGround(r),-ox,-oy);X.setTransform(1,0,0,1,-ox,-oy);
+ clearOut();X.drawImage(colGround(r),-ox,-oy);X.drawImage(pathLayer(c.plots,CRAD,p.road,r===2),-ox,-oy);X.setTransform(1,0,0,1,-ox,-oy);
  const vis=(x,y,m=80)=>x>ox-m&&x<ox+cam.w+m&&y>oy-m&&y<oy+cam.h+140;
  const sky=X.createLinearGradient(0,0,0,130);sky.addColorStop(0,p.sky[0]);sky.addColorStop(1,p.sky[1]);X.fillStyle=sky;X.fillRect(0,0,WW,116);
  for(let i=-1;i<18;i++){const x=i*85+20+r*13,h=(r===1?16:r===3?22:44)+hash(i,r+8)*36;if(r===3&&i%3)continue;poly(X,[[x-85,132],[x-(r===4?10:0),132-h],[x+(r===4?10:0),132-h],[x+85,132]],p.mt);if(r===2||r===0)poly(X,[[x-19,146-h],[x,132-h],[x+19,146-h],[x+4,142-h]],'#eeeaf8');if(r===4&&i%4===1){R(X,x-10,132-h,20,4,'#ff7a3a');if(Math.random()<dt*3)P(x+Math.random()*16-8,130-h,3,-14,3,'#8a7078',0,3)}}
