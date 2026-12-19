@@ -239,9 +239,9 @@ body.sheet #tools{display:none}
     <h2>Ses</h2><div class="row"><button data-opt="mus"></button><button data-opt="amb"></button><button data-opt="fx"></button></div>
     <h2>Oyun</h2><div class="row"><button id="photo2">Fotoğraf modu</button><button id="tutAgain">Rehberi tekrar göster</button></div>
     <div id="instBox" hidden><h2>Uygulama</h2><div class="sub" id="instInfo"></div><button id="instBtn" hidden>Ana ekrana kur</button></div>
-    <h2>Kayıt yedeği</h2><div class="sub">Telefon değiştirirken ya da oyunu başka yere taşırken kaydını bir kodla dışa aktarıp geri yükleyebilirsin.</div><div class="row"><button id="bakOut">Yedek al</button><button id="bakIn">Yedekten yükle</button></div>
+    <h2>Kayıt yedeği</h2><div class="row"><button id="bakOut">Yedek al</button><button id="bakIn">Yedekten yükle</button></div>
     <h2>Kayıt durumu</h2><div class="sub" id="saveInfo"></div><div class="row" style="margin-top:8px"><button id="reset">Baştan başla</button></div>
-    <h2>Hakkında</h2><div class="sub">Küllerden Krallığa · sürüm 1.1<br>Sakin, rekabetsiz bir köyden krallığa oyunu. Müzik, ses ve görseller oyunun içinde üretilir.</div>
+    <h2>Hakkında</h2><div class="sub">Küllerden Krallığa · sürüm 1.1</div>
     <h2>Gizlilik ve krediler</h2><div class="sub">Oyun hiçbir kişisel veri toplamaz, reklam ya da izleyici içermez; internet bağlantısı gerekmez. Kaydın yalnızca bu cihazda (claude.ai içinde isteğe bağlı hesabında) tutulur.<br>Yazı tipi: Pixelify Sans, SIL Açık Yazı Tipi Lisansı 1.1 ile.</div>
    </div>
   </div>
@@ -852,7 +852,7 @@ EN.set('Hoş bir sohbetten biraz bilgi çıktı',"A pleasant chat yielded some k
 EN.set('Uzak kervan',"Distant caravan");
 EN.set('Diyardan yüklü bir kervan geldi.',"A loaded caravan has arrived from the realm.");
 EN.set('Takas et (',"Trade (");
-EN.set(' aldın'," gained");
+EN.set(' aldın',"");
 EN.set('Kervancılar konaklama parası ödedi',"The caravaners paid for lodging");
 EN.set('Gezgin ressam',"Wandering painter");
 EN.set('Bir ressam şehrin manzarasını çizmek istiyor.',"A painter wants to paint the city view.");
@@ -2552,16 +2552,16 @@ function checkAch(){ACH.forEach((a,i)=>{if(!S.ach[i]&&a[2](S)){S.ach[i]=1;toast(
 const cost=sec=>Math.ceil(Math.max(50,income(S)*sec));
 const buff=(m,sec,n)=>{S.buff={m,until:Date.now()+sec*1000,n}};
 const EVENTS=[
- [_t('Gezgin ozan'),_t('Bir ozan meydanda şarkı söylemek istiyor.'),()=>[[_t('Ağırla (')+fmt(cost(60))+_t(' altın)'),cost(60),()=>{buff(1.5,300,_t('Şenlik ×1,5'));returnT(_t('Halk coştu: 5 dakika kazanç ×1,5'))}],[_t('Yolcu et'),0,()=>{S.sci+=10+sciRate(S)*120;returnT(_t('Ozan giderken eski bir hikâye anlattı: bilgi kazandın'))}]]],
- [_t('Haydut haberi'),_t('Ormanda haydutlar görülmüş.'),()=>[[_t('Askerleri yolla'),0,()=>{if(army(S)>=10+S.age*S.age*40){earn(cost(600));returnT(_t('Haydutlar kaçtı, ganimet senin'))}returnT(_t('Ordun yetersizdi, haydutlar kayboldu'))}],[_t('Haraç öde (')+fmt(cost(30))+')',cost(30),()=>{S.wood+=40+woodRate(S)*600;returnT(_t('Haydutlar karşılığında kereste bıraktı'))}]]],
- [_t('Mülteciler'),_t('Uzak diyardan aileler kapıda.'),()=>[[_t('İçeri al (')+fmt(cost(120))+')',cost(120),()=>{S.wood+=30+woodRate(S)*900;S.stone+=20+stoneRate(S)*900;returnT(_t('Yeni eller işe koyuldu: kereste ve taş'))}],[_t('Erzak verip uğurla'),0,()=>{S.sci+=5+sciRate(S)*200;returnT(_t('Teşekkür olarak harita ve notlar bıraktılar'))}]]],
- [_t('Kayan yıldız'),_t('Gökten parlak bir taş düştü.'),()=>[[_t('İncele'),0,()=>{S.sci+=25+sciRate(S)*600;returnT(_t('Bilginler büyülendi: bilgi kazandın'))}],[_t('Erit ve sat'),0,()=>{earn(cost(420));returnT(_t('Yıldız demiri iyi para etti'))}]]],
- [_t('Pazar şenliği'),_t('Loncalar şenlik düzenlemek istiyor.'),()=>[['Destekle ('+fmt(cost(180))+')',cost(180),()=>{buff(2,300,_t('Pazar şenliği ×2'));returnT(_t('5 dakika boyunca kazanç ×2'))}],[_t('Reddet'),0,()=>_t('Loncalar başka sefere erteledi')]]],
- [_t('Düğün telaşı'),_t('Meydanda bir düğün hazırlığı var.'),()=>[[_t('Sofrayı sen kur (')+fmt(cost(90))+')',cost(90),()=>{buff(1.6,420,_t('Düğün neşesi ×1,6'));banner={s:_t('Düğün var!'),l:6};returnT(_t('Şehir neşeyle doldu: 7 dakika ×1,6'))}],[_t('Tebrik gönder'),0,()=>{earn(cost(60));returnT(_t('Aileler teşekkür hediyesi yolladı'))}]]],
- [_t('Kayıp koyun'),_t('Bir çobanın koyunu ormana kaçmış.'),()=>[[_t('Aramaya katıl'),0,()=>{S.wood+=60+woodRate(S)*500;returnT(_t('Koyun bulundu, çoban odun hediye etti'))}],[_t('Askerlere sor'),0,()=>{S.stone+=40+stoneRate(S)*500;returnT(_t('Askerler koyunla birlikte işlenmiş taş getirdi'))}]]],
- [_t('Meraklı mucit'),_t('Bir mucit çizimlerini göstermek istiyor.'),()=>[[_t('Destek ol (')+fmt(cost(200))+')',cost(200),()=>{if(S.res){S.res.end-=(S.res.end-Date.now())*.3;returnT(_t('Mucit araştırmayı hızlandırdı: kalan süre %30 azaldı'))}S.sci+=60+sciRate(S)*900;returnT(_t('Mucit değerli notlar bıraktı'))}],[_t('Çay ikram et'),0,()=>{S.sci+=15+sciRate(S)*150;returnT(_t('Hoş bir sohbetten biraz bilgi çıktı'))}]]],
- [_t('Uzak kervan'),_t('Diyardan yüklü bir kervan geldi.'),()=>[[_t('Takas et (')+fmt(cost(150))+')',cost(150),()=>{const r=Math.random()*5|0,v=Math.ceil(60+goodRate(S,r)*1200);S.goods[r]+=v;returnT(_t('Kervandan '))+fmt(v)+' '+REGIONS[r].good+_t(' aldın')}],[_t('Konakla'),0,()=>{earn(cost(90));returnT(_t('Kervancılar konaklama parası ödedi'))}]]],
- [_t('Gezgin ressam'),_t('Bir ressam şehrin manzarasını çizmek istiyor.'),()=>[[_t('Poz ver'),0,()=>{buff(1.25,600,_t('Ünlü manzara ×1,25'));returnT(_t('Tablo ün saldı: 10 dakika ×1,25'))}],[_t('Tabloyu satın al (')+fmt(cost(45))+')',cost(45),()=>{S.sci+=30+sciRate(S)*400;returnT(_t('Tablonun arkasında eski bir harita vardı'))}]]]];
+ [_t('Gezgin ozan'),_t('Bir ozan meydanda şarkı söylemek istiyor.'),()=>[[_t('Ağırla (')+fmt(cost(60))+_t(' altın)'),cost(60),()=>{buff(1.5,300,_t('Şenlik ×1,5'));return _t(_t('Halk coştu: 5 dakika kazanç ×1,5'))}],[_t('Yolcu et'),0,()=>{S.sci+=10+sciRate(S)*120;return _t(_t('Ozan giderken eski bir hikâye anlattı: bilgi kazandın'))}]]],
+ [_t('Haydut haberi'),_t('Ormanda haydutlar görülmüş.'),()=>[[_t('Askerleri yolla'),0,()=>{if(army(S)>=10+S.age*S.age*40){earn(cost(600));return _t(_t('Haydutlar kaçtı, ganimet senin'))}return _t(_t('Ordun yetersizdi, haydutlar kayboldu'))}],[_t('Haraç öde (')+fmt(cost(30))+')',cost(30),()=>{S.wood+=40+woodRate(S)*600;return _t(_t('Haydutlar karşılığında kereste bıraktı'))}]]],
+ [_t('Mülteciler'),_t('Uzak diyardan aileler kapıda.'),()=>[[_t('İçeri al (')+fmt(cost(120))+')',cost(120),()=>{S.wood+=30+woodRate(S)*900;S.stone+=20+stoneRate(S)*900;return _t(_t('Yeni eller işe koyuldu: kereste ve taş'))}],[_t('Erzak verip uğurla'),0,()=>{S.sci+=5+sciRate(S)*200;return _t(_t('Teşekkür olarak harita ve notlar bıraktılar'))}]]],
+ [_t('Kayan yıldız'),_t('Gökten parlak bir taş düştü.'),()=>[[_t('İncele'),0,()=>{S.sci+=25+sciRate(S)*600;return _t(_t('Bilginler büyülendi: bilgi kazandın'))}],[_t('Erit ve sat'),0,()=>{earn(cost(420));return _t(_t('Yıldız demiri iyi para etti'))}]]],
+ [_t('Pazar şenliği'),_t('Loncalar şenlik düzenlemek istiyor.'),()=>[['Destekle ('+fmt(cost(180))+')',cost(180),()=>{buff(2,300,_t('Pazar şenliği ×2'));return _t(_t('5 dakika boyunca kazanç ×2'))}],[_t('Reddet'),0,()=>_t('Loncalar başka sefere erteledi')]]],
+ [_t('Düğün telaşı'),_t('Meydanda bir düğün hazırlığı var.'),()=>[[_t('Sofrayı sen kur (')+fmt(cost(90))+')',cost(90),()=>{buff(1.6,420,_t('Düğün neşesi ×1,6'));banner={s:_t('Düğün var!'),l:6};return _t(_t('Şehir neşeyle doldu: 7 dakika ×1,6'))}],[_t('Tebrik gönder'),0,()=>{earn(cost(60));return _t(_t('Aileler teşekkür hediyesi yolladı'))}]]],
+ [_t('Kayıp koyun'),_t('Bir çobanın koyunu ormana kaçmış.'),()=>[[_t('Aramaya katıl'),0,()=>{S.wood+=60+woodRate(S)*500;return _t(_t('Koyun bulundu, çoban odun hediye etti'))}],[_t('Askerlere sor'),0,()=>{S.stone+=40+stoneRate(S)*500;return _t(_t('Askerler koyunla birlikte işlenmiş taş getirdi'))}]]],
+ [_t('Meraklı mucit'),_t('Bir mucit çizimlerini göstermek istiyor.'),()=>[[_t('Destek ol (')+fmt(cost(200))+')',cost(200),()=>{if(S.res){S.res.end-=(S.res.end-Date.now())*.3;return _t(_t('Mucit araştırmayı hızlandırdı: kalan süre %30 azaldı'))}S.sci+=60+sciRate(S)*900;return _t(_t('Mucit değerli notlar bıraktı'))}],[_t('Çay ikram et'),0,()=>{S.sci+=15+sciRate(S)*150;return _t(_t('Hoş bir sohbetten biraz bilgi çıktı'))}]]],
+ [_t('Uzak kervan'),_t('Diyardan yüklü bir kervan geldi.'),()=>[[_t('Takas et (')+fmt(cost(150))+')',cost(150),()=>{const r=Math.random()*5|0,v=Math.ceil(60+goodRate(S,r)*1200);S.goods[r]+=v;return _t(_t('Kervandan '))+fmt(v)+' '+REGIONS[r].good+_t(' aldın')}],[_t('Konakla'),0,()=>{earn(cost(90));return _t(_t('Kervancılar konaklama parası ödedi'))}]]],
+ [_t('Gezgin ressam'),_t('Bir ressam şehrin manzarasını çizmek istiyor.'),()=>[[_t('Poz ver'),0,()=>{buff(1.25,600,_t('Ünlü manzara ×1,25'));return _t(_t('Tablo ün saldı: 10 dakika ×1,25'))}],[_t('Tabloyu satın al (')+fmt(cost(45))+')',cost(45),()=>{S.sci+=30+sciRate(S)*400;return _t(_t('Tablonun arkasında eski bir harita vardı'))}]]]];
 let curEv=null,evT=100;
 function showEvent(){const e=EVENTS[Math.random()*EVENTS.length|0],opts=e[2]();curEv={left:60};$('evT').textContent=e[0];$('evB').textContent=e[1];const r=$('evO');r.textContent='';
  for(const[label,c,fn]of opts){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(S.gold<c){toast(_t('Yeterli altın yok.'));return}S.gold-=c;const m=fn();S.stat.events++;toast(m);chron(e[0]+': '+m+'.');hideEvent();ui();save()};r.append(b)}$('event').hidden=false;beep(740,.15,'triangle',.05)}
@@ -2799,7 +2799,7 @@ function sciUI(se){const now=Date.now();set($('sciInfo'),S.b[10]?_t('Bilgi +')+f
 
 /* ---------- han ve defter ---------- */
 let hanKey='',cupEl=null,nextEl=null;
-function wantText(b,a){returnT(_t('Canım '))+BASES[b][1]+_t(', içinde de ')+ADDS[a][1]+' olsun.'}
+function wantText(b,a){return _t(_t('Canım '))+BASES[b][1]+_t(', içinde de ')+ADDS[a][1]+' olsun.'}
 function brewBox(box,who){const row=(list,k)=>{const d=el('div','opts');list.forEach((x,i)=>d.append(btn(x[0],brew[k]===i?'on':'',()=>{brew[k]=brew[k]===i?-1:i;beep(420+i*60,.06,'triangle',.05);ui()})));return d};
  box.append(row(BASES,'b'),row(ADDS,'a'));const r=el('div','cupRow'),c=document.createElement('canvas');c.width=c.height=32;cupEl=c;
  const name=brew.b>=0&&brew.a>=0?JR[4].it[brew.b*4+brew.a][0]+_t(' ikram et'):_t('İçecek ve katkı seç'),s=btn(name,'go',()=>serve(who));s.disabled=brew.b<0||brew.a<0;r.append(c,s);box.append(r)}
@@ -3012,7 +3012,7 @@ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function instUI(){const box=$('instBox');if(!box)return;
  if(standalone()||window.claude){box.hidden=true;return}
- if(instEv){box.hidden=false;$('instBtn').hidden=false;$('instInfo').textContent=_t('Oyunu telefonuna uygulama gibi kur: kendi simgesi olur, tam ekran ve internetsiz çalışır.')}
+ if(instEv){box.hidden=false;$('instBtn').hidden=false;$('instInfo').textContent=''}
  else if(isIOS){box.hidden=false;$('instBtn').hidden=true;$('instInfo').textContent=_t('Kurmak için Safari’de Paylaş düğmesine, sonra “Ana Ekrana Ekle”ye dokun. Oyunu bundan sonra ana ekrandaki simgeden aç; kaydın orada tutulur.')}
  else box.hidden=true}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;instUI()});
