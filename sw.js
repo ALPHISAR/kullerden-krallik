@@ -1,5 +1,5 @@
 /* Küllerden Krallığa: çevrimdışı çalışma. Sürüm her yayında değişir. */
-const V='kk-20261218023952',FONTS='kk-fonts';
+const V='kk-20261219123743',FONTS='kk-fonts';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==FONTS).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
